@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites id="" name="" tests="3" failures="1" skipped="0" errors="0" time="12.5">
+<testsuite name="checkout.spec.ts" timestamp="2026-11-22T09:00:00.000Z" hostname="chromium" tests="3" failures="1" skipped="0" time="10" errors="0">
+<testcase name="checkout pays with a card" classname="checkout.spec.ts" time="4">
+<failure message="checkout.spec.ts:10 timeout" type="FAILURE">timeout</failure>
+</testcase>
+<testcase name="checkout pays with a card" classname="checkout.spec.ts" time="3"/>
+<testcase name="checkout shows total" classname="checkout.spec.ts" time="1"/>
+</testsuite>
+</testsuites>

@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Flakeprobe — find flaky tests in JUnit XML reports</title>
+  <meta name="description" content="Drop several JUnit XML reports from different CI runs and see which tests pass and fail on the same commit, pass on retry, or flip between runs. Runs entirely in your browser.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="hero">
+      <div>
+        <h1>Flakeprobe</h1>
+        <p class="tag">Find flaky tests in the JUnit XML your CI already produces</p>
+        <p class="lead">
+          Add reports from several CI runs. A test is called flaky when it both passes and fails on
+          the same commit, or passes only after a retry. Tests that merely change result from run
+          to run are listed as suspects. Everything happens in this page; nothing is uploaded.
+        </p>
+      </div>
+      <nav class="links" aria-label="Project links">
+        <a href="https://github.com/shaikbasha1437/flakeprobe">GitHub</a>
+        <a href="https://github.com/shaikbasha1437/flakeprobe#readme">Quick start</a>
+        <a href="https://github.com/shaikbasha1437/flakeprobe/tree/main/examples/runs">Sample reports</a>
+      </nav>
+    </header>
+
+    <section class="panel" aria-labelledby="add-heading">
+      <h2 id="add-heading">1. Add JUnit XML reports</h2>
+      <div class="add-grid">
+        <div>
+          <label class="drop" id="drop" for="file-input">
+            <strong>Drop XML files here</strong>
+            <span>or click to choose several files at once</span>
+            <input id="file-input" type="file" accept=".xml,text/xml,application/xml" multiple>
+          </label>
+          <div class="actions">
+            <button type="button" class="primary" id="load-samples">Load 10 sample reports</button>
+            <button type="button" class="ghost" id="clear-all">Remove all reports</button>
+          </div>
+        </div>
+        <div>
+          <label class="field" for="paste-name">Name for pasted report</label>
+          <input id="paste-name" type="text" placeholder="for example run-42.xml">
+          <label class="field" for="paste-text">Paste one report's XML</label>
+          <textarea id="paste-text" spellcheck="false" placeholder="&lt;testsuites&gt; … &lt;/testsuites&gt;"></textarea>
+          <div class="actions">
+            <button type="button" class="ghost" id="add-pasted">Add pasted report</button>
+          </div>
+        </div>
+      </div>
+      <p class="status" id="add-status" role="status"></p>
+
+      <div class="table-wrap" id="reports-wrap" hidden>
+        <table id="reports-table">
+          <thead>
+            <tr>
+              <th>Report file</th>
+              <th>Run id</th>
+              <th>Commit SHA</th>
+              <th>Tests</th>
+              <th><span class="sr">Remove</span></th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+        <p class="hint">Run id and commit are read from the file when it has them. Type a value to override or fill in a missing one. Reports sharing a run id merge into one run.</p>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="result-heading">
+      <h2 id="result-heading">2. Flaky ranking</h2>
+      <div class="controls">
+        <label class="field inline">Show
+          <select id="show">
+            <option value="flaky">Flaky tests only</option>
+            <option value="suspect" selected>Flaky tests and suspects</option>
+            <option value="problems">Flaky, suspects and tests failing now</option>
+            <option value="all">All tests</option>
+          </select>
+        </label>
+        <label class="field inline">Result changes needed for a suspect
+          <input id="min-flips" type="number" min="1" max="20" value="2">
+        </label>
+      </div>
+      <div class="cards" id="cards"></div>
+      <div class="table-wrap">
+        <table id="result-table">
+          <thead>
+            <tr>
+              <th>#</th><th>Verdict</th><th>Score</th><th>Runs</th><th>Failed</th>
+              <th>Passed on retry</th><th>Result changes</th><th>Test</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p class="status" id="result-status" role="status">Add reports to see the ranking.</p>
+      <p class="legend">Each small bar under a test is one run, oldest first:
+        <span class="swatch ok"></span> passed, <span class="swatch bad"></span> failed,
+        <span class="swatch retry"></span> passed after a retry.</p>
+      <div class="actions">
+        <button type="button" class="ghost" id="dl-json" disabled>Download JSON</button>
+        <button type="button" class="ghost" id="dl-quarantine" disabled>Download flaky test list</button>
+        <button type="button" class="ghost" id="copy-md" disabled>Copy Markdown summary</button>
+      </div>
+    </section>
+
+    <section class="notes" aria-label="How the ranking works">
+      <article>
+        <h3>Flaky</h3>
+        <p>The test passed and failed on the same commit across runs, or failed and then passed on a retry inside one run. Both are direct evidence that the code did not change the result.</p>
+      </article>
+      <article>
+        <h3>Suspect</h3>
+        <p>The test changed result at least twice across the history, but never on one commit and never on a retry. It may be flaky, or it may depend on something that changes with each commit.</p>
+      </article>
+      <article>
+        <h3>Failing</h3>
+        <p>The test failed in its latest run without any of the evidence above. That pattern usually means a real regression, not flakiness.</p>
+      </article>
+      <article>
+        <h3>Score</h3>
+        <p>0 to 100: 40% share of repeated commits with mixed results, 30% retry passes (full weight at one in four runs), 30% how often the result flipped between consecutive runs.</p>
+      </article>
+    </section>
+
+    <footer>
+      Flakeprobe is open source under the MIT license. The Python command line tool reads the same reports and can also write JSON, Markdown, HTML and quarantine lists.
+    </footer>
+  </div>
+  <script src="flakeprobe.js"></script>
+  <script src="samples.js"></script>
+  <script src="demo.js"></script>
+</body>
+</html>

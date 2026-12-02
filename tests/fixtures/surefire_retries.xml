@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.acme.OrderTest" tests="3" errors="0" skipped="0" failures="1" timestamp="2026-11-21T08:30:00">
+  <testcase name="passesAfterRetry" classname="com.acme.OrderTest" time="0.2">
+    <flakyFailure message="expected 201" type="java.lang.AssertionError">stack</flakyFailure>
+    <flakyError message="connection reset" type="java.io.IOException">stack</flakyError>
+  </testcase>
+  <testcase name="alwaysFails" classname="com.acme.OrderTest" time="0.2">
+    <failure message="nope" type="java.lang.AssertionError">stack</failure>
+    <rerunFailure message="nope again" type="java.lang.AssertionError">stack</rerunFailure>
+  </testcase>
+  <testcase name="rerunOnly" classname="com.acme.OrderTest" time="0.2">
+    <rerunError message="only reruns recorded" type="java.lang.Error">stack</rerunError>
+  </testcase>
+</testsuite>

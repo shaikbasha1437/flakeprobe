@@ -1,0 +1,3 @@
+<?xml version="1.0"?>
+<!DOCTYPE testsuite [<!ENTITY x "boom">]>
+<testsuite name="x"><testcase name="a" classname="b"/></testsuite>

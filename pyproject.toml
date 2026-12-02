@@ -1,0 +1,79 @@
+[build-system]
+requires = ["hatchling>=1.24"]
+build-backend = "hatchling.build"
+
+[project]
+name = "flakeprobe"
+version = "0.1.0"
+description = "Find flaky tests from the JUnit XML reports your CI already produces. Ranks tests that both pass and fail on the same commit, pass on retry, or flip across runs."
+readme = "README.md"
+requires-python = ">=3.9"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Basha Shaik" }]
+keywords = [
+  "flaky-tests",
+  "junit",
+  "qa",
+  "test-automation",
+  "ci",
+  "github-actions",
+  "pytest",
+  "playwright",
+]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Developers",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3 :: Only",
+  "Programming Language :: Python :: 3.9",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Software Development :: Quality Assurance",
+  "Topic :: Software Development :: Testing",
+  "Typing :: Typed",
+]
+dependencies = []
+
+[project.optional-dependencies]
+test = ["pytest>=7", "pytest-cov>=4", "ruff>=0.6"]
+
+[project.urls]
+Homepage = "https://github.com/shaikbasha1437/flakeprobe"
+Source = "https://github.com/shaikbasha1437/flakeprobe"
+Issues = "https://github.com/shaikbasha1437/flakeprobe/issues"
+Changelog = "https://github.com/shaikbasha1437/flakeprobe/blob/main/CHANGELOG.md"
+Demo = "https://shaikbasha1437.github.io/flakeprobe/"
+
+[project.scripts]
+flakeprobe = "flakeprobe.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/flakeprobe"]
+
+[tool.hatch.build.targets.sdist]
+include = ["src/flakeprobe", "tests", "examples", "README.md", "CHANGELOG.md", "LICENSE", "pyproject.toml"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 100
+target-version = "py39"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W"]
+
+[tool.coverage.run]
+source = ["flakeprobe"]
+branch = true
+omit = ["*/__main__.py"]
+
+[tool.coverage.report]
+fail_under = 90
+show_missing = true

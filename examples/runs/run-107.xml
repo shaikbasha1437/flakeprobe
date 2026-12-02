@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites name="shop-ci">
+  <properties>
+    <property name="run_id" value="107"/>
+    <property name="sha" value="c0ffee11223344556677889900aabbccddeeff00"/>
+    <property name="branch" value="main"/>
+  </properties>
+  <testsuite name="pytest" tests="12" failures="1" errors="0" skipped="0" timestamp="2026-11-27T11:49:02">
+    <testcase classname="tests.test_login" name="test_redirect_after_login" time="0.075"/>
+    <testcase classname="tests.test_checkout.TestCart" name="test_apply_coupon" time="0.679"/>
+    <testcase classname="tests.api.test_search" name="test_results_sorted_by_relevance" time="0.334"/>
+    <testcase classname="tests.test_payments" name="test_refund_rounding" time="0.790">
+      <failure message="assertion failed: test refund rounding">AssertionError</failure>
+    </testcase>
+    <testcase classname="tests.test_reports" name="test_export_waits_for_job" time="0.075">
+      <failure message="Timeout 30000ms exceeded">Timeout</failure>
+    </testcase>
+    <testcase classname="tests.test_reports" name="test_export_waits_for_job" time="0.075"/>
+    <testcase classname="tests.test_profile" name="test_avatar_upload_preview" time="0.112"/>
+    <testcase classname="tests.test_profile" name="test_update_display_name" time="0.938"/>
+    <testcase classname="tests.test_orders" name="test_total_includes_tax" time="0.901"/>
+    <testcase classname="tests.test_orders" name="test_cancel_pending_order" time="0.075"/>
+    <testcase classname="tests.api.test_auth" name="test_token_expiry" time="0.679"/>
+    <testcase classname="tests.api.test_auth" name="test_refresh_token_rotation" time="0.149"/>
+    <testcase classname="tests.api.test_inventory" name="test_low_stock_alert" time="0.790"/>
+  </testsuite>
+  <testsuite name="surefire" tests="3" failures="0" errors="0" skipped="0" timestamp="2026-11-27T11:49:02">
+    <testcase classname="com.example.shop.OrderServiceTest" name="shouldCreateOrderWithTwoItems" time="0.223"/>
+    <testcase classname="com.example.shop.OrderServiceTest" name="shouldRejectEmptyCart" time="0.827"/>
+    <testcase classname="com.example.shop.InventoryClientTest" name="retriesOnTimeout" time="0.642"/>
+  </testsuite>
+  <testsuite name="jest" tests="2" failures="0" errors="0" skipped="0" timestamp="2026-11-27T11:49:02">
+    <testcase classname="Checkout form" name="shows the order total" time="0.827"/>
+    <testcase classname="Checkout form" name="disables pay button while submitting" time="0.482"/>
+  </testsuite>
+  <testsuite name="playwright" tests="3" failures="0" errors="0" skipped="0" timestamp="2026-11-27T11:49:02">
+    <testcase classname="chromium › checkout.spec.ts" name="pays with a saved card" time="0.864"/>
+    <testcase classname="chromium › checkout.spec.ts" name="adds a gift note" time="0.642"/>
+    <testcase classname="chromium › search.spec.ts" name="filters by category" time="0.753"/>
+  </testsuite>
+</testsuites>

@@ -1,0 +1,121 @@
+name: Flakeprobe
+description: Find flaky tests in JUnit XML reports from many CI runs and summarize them in the job summary.
+author: Basha Shaik
+branding:
+  icon: activity
+  color: orange
+
+inputs:
+  paths:
+    description: JUnit XML files, folders or glob patterns to read, one per line.
+    required: true
+  sha:
+    description: Commit SHA to attach to reports that do not carry one.
+    required: false
+    default: ""
+  baseline:
+    description: Known flaky tests (a flakeprobe JSON report or a text file with one test id per line).
+    required: false
+    default: ""
+  max-new-flaky:
+    description: Fail the step when more than this many flaky tests are not in the baseline. Leave empty to never fail.
+    required: false
+    default: ""
+  min-flips:
+    description: Result changes needed to call a test a suspect.
+    required: false
+    default: "2"
+  top:
+    description: Rows to show in the summary.
+    required: false
+    default: "20"
+  step-summary:
+    description: Append a Markdown summary to the job summary ("true" or "false").
+    required: false
+    default: "true"
+  json-file:
+    description: Where to write the JSON report. Defaults to a file in the runner temp folder.
+    required: false
+    default: ""
+  html-file:
+    description: Optional path for a self-contained HTML report, handy for upload-artifact.
+    required: false
+    default: ""
+  quarantine-file:
+    description: Optional path for the list of flaky test ids.
+    required: false
+    default: ""
+  quarantine-format:
+    description: "Format of the quarantine file: txt, pytest or json."
+    required: false
+    default: txt
+
+outputs:
+  flaky-count:
+    description: Number of tests with direct flaky evidence.
+    value: ${{ steps.run.outputs.flaky-count }}
+  suspect-count:
+    description: Number of tests that only change result between runs.
+    value: ${{ steps.run.outputs.suspect-count }}
+  new-flaky-count:
+    description: Flaky tests that are not in the baseline (equal to flaky-count without a baseline).
+    value: ${{ steps.run.outputs.new-flaky-count }}
+  json-file:
+    description: Path of the JSON report.
+    value: ${{ steps.run.outputs.json-file }}
+
+runs:
+  using: composite
+  steps:
+    - name: Install flakeprobe from this action
+      shell: bash
+      run: |
+        python3 -m venv "$RUNNER_TEMP/flakeprobe-venv"
+        "$RUNNER_TEMP/flakeprobe-venv/bin/python" -m pip install --quiet "$GITHUB_ACTION_PATH"
+      env:
+        GITHUB_ACTION_PATH: ${{ github.action_path }}
+
+    - name: Analyze reports
+      id: run
+      shell: bash
+      env:
+        IN_PATHS: ${{ inputs.paths }}
+        IN_SHA: ${{ inputs.sha }}
+        IN_BASELINE: ${{ inputs.baseline }}
+        IN_MAX_NEW: ${{ inputs.max-new-flaky }}
+        IN_MIN_FLIPS: ${{ inputs.min-flips }}
+        IN_TOP: ${{ inputs.top }}
+        IN_SUMMARY: ${{ inputs.step-summary }}
+        IN_JSON: ${{ inputs.json-file }}
+        IN_HTML: ${{ inputs.html-file }}
+        IN_QFILE: ${{ inputs.quarantine-file }}
+        IN_QFORMAT: ${{ inputs.quarantine-format }}
+      run: |
+        set -u
+        json_file="${IN_JSON:-$RUNNER_TEMP/flakeprobe.json}"
+        args=(analyze)
+        while IFS= read -r line; do
+          line="${line%$'\r'}"
+          [ -n "$line" ] && args+=("$line")
+        done <<< "$IN_PATHS"
+        args+=(--format none --json "$json_file" --min-flips "$IN_MIN_FLIPS" --top "$IN_TOP")
+        [ -n "$IN_SHA" ] && args+=(--sha "$IN_SHA")
+        [ -n "$IN_BASELINE" ] && args+=(--baseline "$IN_BASELINE")
+        [ -n "$IN_MAX_NEW" ] && args+=(--max-new-flaky "$IN_MAX_NEW")
+        [ "$IN_SUMMARY" = "true" ] && args+=(--github-summary)
+        [ -n "$IN_HTML" ] && args+=(--html "$IN_HTML")
+        [ -n "$IN_QFILE" ] && args+=(--quarantine "$IN_QFILE" --quarantine-format "$IN_QFORMAT")
+        status=0
+        "$RUNNER_TEMP/flakeprobe-venv/bin/flakeprobe" "${args[@]}" || status=$?
+        if [ -f "$json_file" ]; then
+          "$RUNNER_TEMP/flakeprobe-venv/bin/python" - "$json_file" >> "$GITHUB_OUTPUT" <<'PY'
+        import json, sys
+        data = json.load(open(sys.argv[1], encoding="utf-8"))
+        s = data["summary"]
+        print(f"flaky-count={s['flaky']}")
+        print(f"suspect-count={s['suspect']}")
+        print(f"new-flaky-count={s.get('new_flaky', s['flaky'])}")
+        print(f"json-file={sys.argv[1]}")
+        PY
+        fi
+        exit "$status"
