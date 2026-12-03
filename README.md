@@ -1,5 +1,7 @@
 # Flakeprobe
 
+[![PyPI](https://img.shields.io/pypi/v/flakeprobe)](https://pypi.org/project/flakeprobe/)
+
 Find flaky tests in the JUnit XML reports your CI already produces.
 
 Flakeprobe reads reports from many CI runs, groups them by commit, and ranks the tests that pass and fail without a code change. It understands the XML written by pytest, Playwright, Jest and Maven Surefire, runs with no dependencies beyond Python's standard library, and can write a terminal table, JSON, a Markdown summary for `$GITHUB_STEP_SUMMARY`, a self-contained HTML report and a quarantine list.
@@ -9,6 +11,12 @@ Flakeprobe reads reports from many CI runs, groups them by commit, and ranks the
 ## Install
 
 Python 3.9 or newer is required.
+
+```sh
+pip install flakeprobe
+```
+
+To install from the repository instead:
 
 ```sh
 pip install git+https://github.com/shaikbasha1437/flakeprobe.git
